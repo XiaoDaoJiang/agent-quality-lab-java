@@ -51,6 +51,9 @@ final class SelectionRules {
     }
 
     static Side choose(int[] flags) {
+        if (flags == null || flags.length != 2) {
+            throw new IllegalArgumentException("expected two flags");
+        }
         if (flags[0] == 0 && flags[1] == 0) {
             throw new IllegalArgumentException("empty selection");
         } else if (flags[0] == 1 && flags[1] == 0) {

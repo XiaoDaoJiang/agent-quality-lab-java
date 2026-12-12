@@ -11,7 +11,7 @@ final class SequenceSummary {
     private SequenceSummary() {}
 
     static Phase summarize(List<Phase> phases, boolean repeating, boolean stopped) {
-        if (phases.get(0).equals(Phase.READY)) {
+        if (phases.isEmpty() || phases.get(0).equals(Phase.READY)) {
             return Phase.READY;
         }
 
