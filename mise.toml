@@ -29,6 +29,10 @@ run = "python tools/lab.py doctor"
 description = "Run governance-tool regression tests"
 run = "python tools/lab.py selftest"
 
+[tasks."hooks:install"]
+description = "Install repository-local Git quality hooks without replacing existing hooks"
+run = "python tools/git_hooks.py install"
+
 [tasks."config:check"]
 description = "Validate portable tool declarations and Windows/Linux artifact locks"
 run = "python tools/check_mise.py"
@@ -45,6 +49,14 @@ run = "python tools/lab.py verify"
 [tasks.fixtures]
 description = "Run real static-checker and Java 8 API fixtures"
 run = "python tools/lab.py fixtures"
+
+[tasks.pit]
+description = "Measure TaskTest against mutations of Task"
+run = "python tools/lab.py pit"
+
+[tasks.spotbugs]
+description = "Check domain-core for retained mutable input references"
+run = "python tools/lab.py spotbugs"
 
 [tasks.smoke]
 description = "Verify an existing JAR on Java 8; does not rebuild it"
@@ -103,9 +115,9 @@ run = ["python tools/lab.py doctor", "python tools/lab.py compile"]
 [tasks.matrix]
 description = "Serial JDK 21 build / Java 8,11,17,21 runtime matrix, then JDK 25 compile-only"
 run = [
-  { task = "check:8" },
-  { task = "check:11" },
-  { task = "check:17" },
-  { task = "check:21" },
-  { task = "compile:25" },
+    { task = "check:8" },
+    { task = "check:11" },
+    { task = "check:17" },
+    { task = "check:21" },
+    { task = "compile:25" },
 ]

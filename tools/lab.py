@@ -68,7 +68,9 @@ def check_runtime(runtime):
     for module in ("domain-core", "app"):
         destination = target / module
         destination.mkdir(exist_ok=True)
-        for name in ("checkstyle-result.xml", "quality-summary.json"):
+        if module == "domain-core":
+            shutil.copy2(ROOT / module / "target/spotbugsXml.xml", destination / "spotbugsXml.xml")
+        for name in ("checkstyle-result.xml", "quality-summary.json", "pmd.xml"):
             shutil.copy2(ROOT / module / "target" / name, destination / name)
         shutil.copytree(ROOT / module / "target/surefire-reports", destination / "surefire-reports")
     evidence = {"runtime": runtime, "java": executable, "version": version,
@@ -78,7 +80,7 @@ def check_runtime(runtime):
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("command", choices=("doctor", "selftest", "format", "verify", "fixtures", "compile", "start", "check"))
+    parser.add_argument("command", choices=("doctor", "selftest", "format", "verify", "fixtures", "compile", "start", "check", "pit", "spotbugs"))
     parser.add_argument("--test-java", type=Path, help="Fork verify tests with this Java 8/11/17/21 executable")
     parser.add_argument("--runtime", choices=("8", "11", "17", "21"), help="Runtime lane for check; build JVM remains 21+")
     args = parser.parse_args()
@@ -114,6 +116,12 @@ def main():
             run([sys.executable, "tools/verify_fixtures.py"])
             return 0
         command = maven_command()+["-B", "-Dquality.python="+sys.executable]
+        if args.command == "pit":
+            run(command + ["-pl", "domain-core", "clean", "test-compile", "org.pitest:pitest-maven:mutationCoverage"])
+            return 0
+        if args.command == "spotbugs":
+            run(command + ["-pl", "domain-core", "clean", "compile", "com.github.spotbugs:spotbugs-maven-plugin:check"])
+            return 0
         if args.test_java:
             executable = str(args.test_java.resolve())
             test_jvm = probe([executable, "-XshowSettings:properties", "-version"])

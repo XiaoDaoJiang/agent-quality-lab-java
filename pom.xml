@@ -29,6 +29,7 @@
         <quality.root>${maven.multiModuleProjectDirectory}</quality.root>
         <spring-boot.version>2.7.18</spring-boot.version>
         <checkstyle.version>14.4.0</checkstyle.version>
+        <pmd.version>7.30.0</pmd.version>
         <spotless.version>3.11.0</spotless.version>
         <eclipse.formatter.version>4.12.0</eclipse.formatter.version>
         <archunit.version>1.3.0</archunit.version>
@@ -202,6 +203,53 @@
                         <goals>
                             <goal>check</goal>
                         </goals>
+                    </execution>
+                </executions>
+            </plugin>
+
+            <plugin>
+                <groupId>org.apache.maven.plugins</groupId>
+                <artifactId>maven-pmd-plugin</artifactId>
+                <version>3.28.0</version>
+                <dependencies>
+                    <dependency>
+                        <groupId>net.sourceforge.pmd</groupId>
+                        <artifactId>pmd-core</artifactId>
+                        <version>${pmd.version}</version>
+                    </dependency>
+                    <dependency>
+                        <groupId>net.sourceforge.pmd</groupId>
+                        <artifactId>pmd-java</artifactId>
+                        <version>${pmd.version}</version>
+                    </dependency>
+                    <dependency>
+                        <groupId>net.sourceforge.pmd</groupId>
+                        <artifactId>pmd-javascript</artifactId>
+                        <version>${pmd.version}</version>
+                    </dependency>
+                    <dependency>
+                        <groupId>net.sourceforge.pmd</groupId>
+                        <artifactId>pmd-jsp</artifactId>
+                        <version>${pmd.version}</version>
+                    </dependency>
+                </dependencies>
+                <configuration>
+                    <language>java</language>
+                    <targetJdk>${maven.compiler.release}</targetJdk>
+                    <includeTests>true</includeTests>
+                    <rulesets>
+                        <ruleset>${quality.root}/config/pmd/ruleset.xml</ruleset>
+                    </rulesets>
+                    <skipEmptyReport>false</skipEmptyReport>
+                    <skipPmdError>false</skipPmdError>
+                    <linkXRef>false</linkXRef>
+                    <printFailingErrors>true</printFailingErrors>
+                </configuration>
+                <executions>
+                    <execution>
+                        <id>check-broken-null-guards</id>
+                        <phase>verify</phase>
+                        <goals><goal>check</goal></goals>
                     </execution>
                 </executions>
             </plugin>

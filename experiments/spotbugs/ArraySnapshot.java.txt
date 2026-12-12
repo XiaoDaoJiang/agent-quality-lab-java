@@ -1,0 +1,13 @@
+package fixtures;
+
+public final class ArraySnapshot {
+    private final byte[] values;
+
+    public ArraySnapshot(byte[] values) {
+        this.values = values.clone();
+    }
+
+    public byte first() {
+        return values[0];
+    }
+}

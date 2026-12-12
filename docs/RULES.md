@@ -8,6 +8,8 @@
 | SRC-003 | 不吞异常；写个注释也不能自动放行空 catch      | EmptyCatchBlock，两个允许正则均为永不匹配          | error，不豁免                    |
 | SRC-004 | 稳定的命名规则                      | Checkstyle 六类 Naming                  | error；允许具体限时 waiver/baseline |
 | SRC-005 | equals/hashCode 约定、字符串比较等    | Checkstyle 精选规则                       | error，不豁免                    |
+| SRC-006 | 拦截空值判断中对空对象的解引用 | PMD `BrokenNullCheck`，Maven verify | error，不豁免 |
+| SRC-007 | 防止领域核心直接保存外部传入的可变对象引用 | SpotBugs `EI_EXPOSE_REP2`，domain-core 的 Maven verify | error，不豁免 |
 | OBS-001 | 方法过长先观察，不立即压垮遗留迁移            | MethodLength，60 非空/注释计数规则见 XML        | warning，可见                   |
 | ARC-001 | domain 不依赖应用、端口、基础设施         | ArchUnit + 错误依赖反例                     | error，不豁免                    |
 | ARC-002 | application 依赖接口而非具体 adapter | ArchUnit                              | error，不豁免                    |
