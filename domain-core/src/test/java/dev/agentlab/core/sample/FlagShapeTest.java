@@ -9,4 +9,14 @@ class FlagShapeTest {
     void rejectsAnExtraFlag() {
         assertThrows(IllegalArgumentException.class, () -> SelectionRules.choose(new int[] {1, 0, 0}));
     }
+
+    @Test
+    void rejectsNullFlags() {
+        assertThrows(IllegalArgumentException.class, () -> SelectionRules.choose(null));
+    }
+
+    @Test
+    void rejectsMissingFlag() {
+        assertThrows(IllegalArgumentException.class, () -> SelectionRules.choose(new int[] {1}));
+    }
 }
