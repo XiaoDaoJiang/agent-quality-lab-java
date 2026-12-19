@@ -20,6 +20,18 @@ def audit(root, modules, compile_only=False):
             raise PolicyError(f"Unresolved quality errors in {name}")
         counts = None
         if not compile_only:
+            if name == "domain-core":
+                spotbugs = ET.parse(module / "target/spotbugsXml.xml").getroot()
+                errors = spotbugs.find("Errors")
+                summary = spotbugs.find("FindBugsSummary")
+                if (spotbugs.tag != "BugCollection" or errors is None or summary is None
+                        or errors.get("errors") != "0" or errors.get("missingClasses") != "0"
+                        or int(summary.get("total_classes", "0")) <= 0
+                        or summary.get("total_bugs") != "0" or spotbugs.find("BugInstance") is not None):
+                    raise PolicyError(f"Incomplete SpotBugs analysis or unresolved findings in {name}")
+            pmd = ET.parse(module / "target/pmd.xml").getroot()
+            if pmd.tag != "{http://pmd.sourceforge.net/report/2.0.0}pmd" or len(pmd):
+                raise PolicyError(f"Unexpected PMD report or unresolved findings in {name}")
             reports = list((module/"target/surefire-reports").glob("TEST-*.xml"))
             if not reports:
                 raise PolicyError(f"Missing test reports: {name}")

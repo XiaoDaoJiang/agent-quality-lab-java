@@ -20,11 +20,12 @@
 | 组件                      |     版本 | Java 8+ 兼容说明                              |
 |-------------------------|-------:|-------------------------------------------|
 | Maven Enforcer          |  3.5.0 | 最低 JDK 8                                  |
-| Maven Compiler          | 3.13.0 | 构建 JDK 21，API 和字节码目标为 8                 |
-| Spotless Maven          | 3.11.0 | 插件 3.x 要求 Java 17+；本项目使用 JDK 21/25       |
+| Maven Compiler          | 3.13.0 | 构建 JDK 21，API 和字节码目标为 8                   |
+| Spotless Maven          | 3.11.0 | 插件 3.x 要求 Java 17+；本项目使用 JDK 21/25        |
 | Eclipse JDT             | 4.12.0 | Eclipse 4.12 最低 JRE 8                     |
 | Maven Checkstyle Plugin |  3.6.0 | 最低 JDK 8                                  |
-| Checkstyle              | 14.4.0 | 要求 Java 21+；只在构建宿主执行                    |
+| Checkstyle              | 14.4.0 | 要求 Java 21+；只在构建宿主执行                      |
+| Maven PMD Plugin / PMD Java | 3.28.0 / 7.30.0 | 在构建 JVM 按 Java 8 分析生产及测试源码，`verify` 执行 `BrokenNullCheck` |
 | ArchUnit                |  1.3.0 | 1.x Java 8 兼容线，仍须由 CI 真实验证                |
 | JaCoCo                  | 0.8.14 | Agent/工具最低 JRE 低于 8，正式支持 Java 25 class 文件 |
 | Surefire                |  3.2.5 | 最低 JDK 8                                  |

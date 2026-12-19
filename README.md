@@ -12,8 +12,8 @@ modern/legacy 两套应用。
 |-------------|----------------------|-----------------------------------------------------------|
 | Spring Boot | 2.7.18               | Java 8 起，官方兼容至 Java 21；已结束开源维护，仅作试验/迁移样例                  |
 | Java 源码/API | Java 8               | 生产和测试代码统一 `release=8`，class major version 不得超过 52         |
-| Maven       | 3.9.11–3.x            | 本项目固定 Maven 3.9.11，构建宿主使用 JDK 21+                      |
-| 构建 JDK      | 21 默认、25 编译可选                | JDK 25 用于编译/打包 Java 8 字节码，不代表 Boot 2.7.18 官方支持在 JDK 25 运行 |
+| Maven       | 3.9.11–3.x           | 本项目固定 Maven 3.9.11，构建宿主使用 JDK 21+                         |
+| 构建 JDK      | 21 默认、25 编译可选        | JDK 25 用于编译/打包 Java 8 字节码，不代表 Boot 2.7.18 官方支持在 JDK 25 运行 |
 | 完整运行验证      | JDK 8 / 11 / 17 / 21 | CI 对四个运行时执行全量测试与 HTTP smoke                               |
 | JDK 25 验证   | compile-only         | 格式、静态规则、编译、打包和 Java 8 字节码审计，不启动应用                         |
 | Python      | 3.10+                | 仅用于质量策略与实验脚本，不进入 Java 应用运行时                               |
@@ -46,8 +46,11 @@ agent-quality-lab/
 
 已初始化项目级 mise 任务入口，可复现安装、可选本地覆盖及完整任务说明见 [docs/MISE.md](docs/MISE.md)。
 mise 需 2026.11.2；默认构建使用 JDK 21，产物保持 Java 8。
-`mise run check` 执行配置检查及 Java 8 全量测试、fixtures 和 HTTP；`mise run matrix` 覆盖四个运行时并执行 JDK 25 compile-only。
+`mise run check` 执行配置检查及 Java 8 全量测试、fixtures 和 HTTP；`mise run matrix` 覆盖四个运行时并执行 JDK 25
+compile-only。
 日常入口为 `mise run format`、`mise run check`、`mise run dev`。没有 modern profile 或 modern 任务别名。
+
+IDEA 保存格式化及提交、推送前的自动检查见 [本地自动检查](docs/GIT-HOOKS.md)。
 
 前置：构建 JDK 21+、Maven 3.9.11–3.x、Python 3.10+，并能访问所需 Maven 仓库。
 mise 固定 Maven 3.9.11 和完整厂商 JDK 版本；Python 声明 3.12 系列，由锁文件固定已验签的 3.12.x 补丁及下载构件。
@@ -93,14 +96,14 @@ python tools/http_smoke.py --jar app/target/app-0.2.0-SNAPSHOT.jar
 
 ## 4. 工具链版本
 
-| 工具                      |   固定版本 | 作用                 | 运行环境与兼容边界                            |
+| 工具                      |   固定版本 | 作用                 | 运行环境与兼容边界                               |
 |-------------------------|-------:|--------------------|-----------------------------------------|
 | Maven Enforcer          |  3.5.0 | 强制 Maven / JDK 下限  | 插件最低 JDK 8                              |
-| Maven Compiler          | 3.13.0 | Java 8 API / 字节码目标 | JDK 21 构建，使用 --release 8         |
-| Spotless Maven          | 3.11.0 | 格式化与 check         | 随构建宿主在 JDK 21 运行                   |
+| Maven Compiler          | 3.13.0 | Java 8 API / 字节码目标 | JDK 21 构建，使用 --release 8                |
+| Spotless Maven          | 3.11.0 | 格式化与 check         | 随构建宿主在 JDK 21 运行                        |
 | Eclipse JDT Formatter   | 4.12.0 | 复用 Eclipse XML     | Eclipse 4.12 最低 JRE 8                   |
 | Maven Checkstyle Plugin |  3.6.0 | Checkstyle 集成      | 插件最低 JDK 8                              |
-| Checkstyle              | 14.4.0 | Java 编码规则          | 引擎要求 Java 21+   |
+| Checkstyle              | 14.4.0 | Java 编码规则          | 引擎要求 Java 21+                           |
 | ArchUnit                |  1.3.0 | 架构规则测试             | 选用 1.x 兼容线，CI 实际验证                      |
 | JaCoCo                  | 0.8.14 | 覆盖率                | Agent 最低 JRE 低于 8，正式支持 Java 25 class 文件 |
 | Surefire                |  3.2.5 | JUnit 执行           | 插件最低 JDK 8                              |
@@ -114,15 +117,22 @@ Spotless 与 Checkstyle 属于构建依赖。它们的 JDK 下限不等于应用
 | 层次   | 工具 / 机制                               | 首版处理                                    |
 |------|---------------------------------------|-----------------------------------------|
 | 格式   | Spotless + Eclipse JDT XML            | 必须一致；自动修复；不可豁免                          |
-| 编码规范 | Checkstyle 14.4.0                        | 原始 XML 完整保留，由策略适配器裁决 error/warning      |
+| 编码规范 | Checkstyle 14.4.0                     | 原始 XML 完整保留，由策略适配器裁决 error/warning      |
+| 空值判断 | PMD 7.30.0 · `BrokenNullCheck` | 默认 `verify` 扫描生产和测试 Java 源码，命中即失败；报告位于各模块的 `target/pmd.xml` |
+| 可变对象引用 | SpotBugs · `EI_EXPOSE_REP2` | 默认 `verify` 检查 `domain-core` 生产字节码，命中即失败；报告位于 `domain-core/target/spotbugsXml.xml` |
 | 架构   | ArchUnit                              | Controller 不直接依赖 Repository/Adapter；硬失败 |
 | 行为   | JUnit 5 + MockMvc                     | 状态机、HTTP 契约、并发行为；硬失败                    |
 | 覆盖率  | JaCoCo                                | `domain-core` 行覆盖率 70%、分支覆盖率 60% 硬门槛    |
 | 兼容性  | Compiler `release=8` + 字节码审计 + JDK 矩阵 | 所有生产/测试 class 不超过 major 52              |
 | 持续治理 | baseline / waiver / policy review     | 精确、限时、可见；Agent 只能提案不能审批                 |
 
-第一版不堆叠 P3C/PMD、SpotBugs、Error Prone 或 TCA。IDEA 的 P3C 插件可以继续作为开发反馈，但 P3C 规则尚未作为本项目构建硬门禁。后续加入前必须验证
+IDEA 的 P3C 插件可以继续作为开发反馈，但 P3C 规则尚未作为本项目构建硬门禁。后续加入前必须验证
 Java 8 运行时兼容、规则增量覆盖和误报。
+
+PIT 仅手动运行。改动任务状态机或其测试后，可运行 `mise run pit` 查看
+`TaskTest` 能发现哪些 `Task` 变异。改动领域对象的构造器或可变字段后，可运行
+`mise run spotbugs` 检查 `domain-core` 的 `EI_EXPOSE_REP2`。每次运行会清理该模块的
+`target`。实验范围、报告位置和样例见[实验说明](experiments/README.md)。
 
 ### Warning 与例外
 
@@ -139,6 +149,8 @@ Java 8 运行时兼容、规则增量覆盖和误报。
 ，用于演示旧调用方迁移期间如何冻结一个历史问题。它不是全局放宽规则，过期后必须修复或重新人工审批。
 
 ## 6. Codex 工作流程
+
+已有 Java 方法缺少行为测试、分支复杂，或 MR 的 CRAP 报告提示超线时，按[既有代码锻造流程](experiments/crap/README.md)在实验分支补测、简化并复测。该流程按需启动，默认合并门禁独立运行。
 
 `AGENTS.md` 是工作合同，不是最终质量判定器。Agent 修改后必须：
 

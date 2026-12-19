@@ -40,11 +40,13 @@ class TaskTest {
 
     @Test
     void completionIsIdempotentAndDoesNotMutateOriginal() {
-        Task original = Task.create(UUID.randomUUID(), "task");
+        UUID id = UUID.randomUUID();
+        Task original = Task.create(id, "task");
         Task done = original.complete();
         assertEquals(TaskStatus.TODO, original.getStatus());
         assertEquals(TaskStatus.DONE, done.getStatus());
-        assertEquals(original.getId(), done.getId());
+        assertEquals(id, original.getId());
+        assertEquals(id, done.getId());
         assertSame(done, done.complete());
         assertThrows(IllegalStateException.class, done::cancel);
     }
